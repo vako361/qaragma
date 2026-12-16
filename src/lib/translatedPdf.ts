@@ -6,6 +6,10 @@ const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
 const MARGIN = 54;
 
+export interface TranslatedPdfOptions {
+  fontBytes?: ArrayBuffer | Uint8Array;
+}
+
 function splitLongWord(
   word: string,
   font: PDFFont,
@@ -113,15 +117,31 @@ function drawPageHeader(
   });
 }
 
-export async function generateTranslatedPdf(pages: TranslationPage[]) {
+async function loadGeorgianFont(
+  fontBytes?: ArrayBuffer | Uint8Array,
+) {
+  if (fontBytes) {
+    return fontBytes instanceof Uint8Array
+      ? new Uint8Array(fontBytes)
+      : new Uint8Array(fontBytes);
+  }
+
+  const response = await fetch("/fonts/NotoSansGeorgian-Regular.ttf");
+  if (!response.ok) {
+    throw new Error(
+      `ქართული შრიფტის ჩატვირთვა ვერ მოხერხდა (${response.status}).`,
+    );
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+export async function generateTranslatedPdfBytes(
+  pages: TranslationPage[],
+  options: TranslatedPdfOptions = {},
+) {
   const document = await PDFDocument.create();
   document.registerFontkit(fontkit);
-
-  const fontResponse = await fetch("/fonts/NotoSansGeorgian-Regular.ttf");
-  if (!fontResponse.ok) {
-    throw new Error(`ქართული შრიფტის ჩატვირთვა ვერ მოხერხდა (${fontResponse.status}).`);
-  }
-  const font = await document.embedFont(await fontResponse.arrayBuffer(), {
+  const font = await document.embedFont(await loadGeorgianFont(options.fontBytes), {
     subset: true,
   });
   document.setTitle("ქარაგმა — თანამედროვე ქართული თარგმანი");
@@ -181,6 +201,15 @@ export async function generateTranslatedPdf(pages: TranslationPage[]) {
     drawFooter(page, font, 1);
   }
 
-  const bytes = await document.save();
-  return new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
+  return document.save();
+}
+
+export async function generateTranslatedPdf(
+  pages: TranslationPage[],
+  options: TranslatedPdfOptions = {},
+) {
+  const bytes = await generateTranslatedPdfBytes(pages, options);
+  const blobBytes = new Uint8Array(bytes.byteLength);
+  blobBytes.set(bytes);
+  return new Blob([blobBytes.buffer], { type: "application/pdf" });
 }
