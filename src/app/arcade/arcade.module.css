@@ -1,0 +1,594 @@
+.page {
+  background: var(--background);
+  padding: 40px 0 72px;
+}
+
+.arcadeShell,
+.footerInner {
+  width: min(calc(100% - 160px), 1280px);
+  margin-inline: auto;
+}
+
+.arcadeShell {
+  display: grid;
+  gap: 24px;
+}
+
+.headerBar {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.titleGroup h1 {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.canvasBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 31px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.canvasBadge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.fullScreenButton {
+  display: inline-flex;
+  min-width: 204px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--foreground);
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.fullScreenButton:hover {
+  border-color: #cfc5af;
+  background: #fffefa;
+}
+
+.arena {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: #161b22;
+  isolation: isolate;
+}
+
+.arena:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hud {
+  position: absolute;
+  z-index: 3;
+  inset: 20px 21px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.hudStats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hudPanel,
+.soundButton {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  backdrop-filter: blur(7px);
+}
+
+.hudPanel {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.hudPanel strong {
+  font-weight: 700;
+}
+
+.shieldPanel {
+  gap: 8px;
+  font-weight: 700;
+}
+
+.healthTrack {
+  display: block;
+  width: 90px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.healthTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.healthTrack .healthDanger {
+  background: #dc2626;
+}
+
+.comboPanel {
+  border-color: rgba(217, 119, 6, 0.7);
+  color: #d97706;
+  font-family: var(--font-jetbrains), monospace;
+  font-weight: 700;
+}
+
+.soundButton {
+  width: 44px;
+  flex: none;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.soundButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.touchMoveControls,
+.fireButton {
+  display: none;
+}
+
+.endOverlay {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(16, 22, 28, 0.76);
+  backdrop-filter: blur(6px);
+}
+
+.endCard {
+  width: min(440px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+  color: var(--foreground);
+  text-align: center;
+}
+
+.endCard > span {
+  color: var(--accent);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.endCard h2 {
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+.endCard p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.resultScores {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.resultScores div {
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+}
+
+.resultScores strong {
+  color: var(--accent);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 24px;
+}
+
+.resultScores span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.endCard > button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.legendBar {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 14px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.legendBar > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.legendBar i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.enemyDot {
+  background: #d97706;
+}
+
+.friendlyDot {
+  background: var(--green);
+}
+
+.laserDot {
+  background: var(--accent);
+}
+
+.keysHint {
+  color: var(--muted);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.siteFooter {
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+
+.footerInner {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 32px;
+}
+
+.footerInner strong {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.footerInner p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.footerReference {
+  text-align: right;
+}
+
+.footerReference p {
+  margin-top: 0;
+}
+
+.footerReference span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 12px;
+}
+
+@media (max-width: 1250px) {
+  .arcadeShell,
+  .footerInner {
+    width: calc(100% - 80px);
+  }
+
+  .titleGroup h1 {
+    font-size: 34px;
+  }
+
+  .legendBar {
+    gap: 18px;
+  }
+
+  .legendBar > div {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 900px) {
+  .arcadeShell,
+  .footerInner {
+    width: calc(100% - 40px);
+  }
+
+  .titleGroup {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .titleGroup h1 {
+    font-size: 30px;
+  }
+
+  .fullScreenButton {
+    min-width: 0;
+  }
+
+  .legendBar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .keysHint {
+    display: none;
+  }
+
+  .footerInner {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .footerReference {
+    margin-top: 4px;
+    text-align: left;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 24px 0 32px;
+  }
+
+  .arcadeShell {
+    gap: 16px;
+  }
+
+  .headerBar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .titleGroup {
+    min-height: 107px;
+    gap: 10px;
+  }
+
+  .titleGroup h1 {
+    max-width: 350px;
+    font-size: 28px;
+    line-height: 1.3;
+  }
+
+  .canvasBadge {
+    min-height: 28px;
+    padding: 5px 12px;
+    font-size: 11px;
+  }
+
+  .fullScreenButton {
+    width: 100%;
+    min-height: 52px;
+  }
+
+  .arena {
+    aspect-ratio: 4 / 5;
+  }
+
+  .hud {
+    inset: 12px 12px auto;
+    align-items: flex-start;
+  }
+
+  .hudStats {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hudPanel {
+    height: 44px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .shieldPanel {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .healthTrack {
+    width: auto;
+    min-width: 60px;
+    flex: 1;
+  }
+
+  .comboPanel {
+    min-width: 0;
+  }
+
+  .soundButton {
+    height: 44px;
+  }
+
+  .touchMoveControls {
+    position: absolute;
+    z-index: 4;
+    bottom: 14px;
+    left: 14px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .touchMoveControls button {
+    width: 56px;
+    height: 56px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 17px;
+    backdrop-filter: blur(6px);
+  }
+
+  .fireButton {
+    position: absolute;
+    z-index: 4;
+    right: 14px;
+    bottom: 14px;
+    display: inline-grid;
+    width: 104px;
+    height: 72px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 20px;
+    background: var(--accent);
+    box-shadow: 0 3px #7f2021;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .touchMoveControls button:active,
+  .fireButton:active {
+    transform: translateY(2px);
+  }
+
+  .legendBar {
+    min-height: 118px;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .legendBar > div {
+    width: 100%;
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .endOverlay {
+    padding: 16px;
+  }
+
+  .endCard {
+    gap: 12px;
+    padding: 24px 18px;
+  }
+
+  .endCard h2 {
+    font-size: 25px;
+  }
+
+  .footerInner {
+    padding-block: 28px;
+  }
+}
+
+@media (max-width: 420px) {
+  .arcadeShell,
+  .footerInner {
+    width: calc(100% - 40px);
+  }
+
+  .hudPanel {
+    font-size: 11px;
+  }
+
+  .shieldPanel {
+    font-size: 12px;
+  }
+}

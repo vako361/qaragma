@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+
+const links = [
+  { href: "/", label: "მთავარი" },
+  { href: "/arcade", label: "ლაბორატორია" },
+  { href: "/decoder", label: "დეკოდერი" },
+  { href: "/lab", label: "არქივი" },
+];
+
+function QrIcon() {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7">
+      <rect x="2.5" y="2.5" width="5.5" height="5.5" rx=".5" />
+      <rect x="12" y="2.5" width="5.5" height="5.5" rx=".5" />
+      <rect x="2.5" y="12" width="5.5" height="5.5" rx=".5" />
+      <path d="M12 12h2v2h-2zm4 0h1.5v3M12 17.5h2.5M17.5 17.5h-1" />
+    </svg>
+  );
+}
+
+function QrModal({ url, onClose }: { url: string; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => { element?.close(); };
+  }, []);
+
+  return (
+    <dialog ref={dialog} className="qr-dialog" aria-labelledby="qr-title" onClose={onClose} onKeyDown={(event) => {
+      if (event.key === "Escape") event.currentTarget.close();
+    }} onClick={(event) => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    }}>
+      <div className="qr-dialog-heading">
+        <h2 id="qr-title">QR კოდი</h2>
+        <button type="button" className="close-button" aria-label="დახურვა" onClick={() => dialog.current?.close()}>×</button>
+      </div>
+      <p>დაასკანერე კოდი და გახსენი გვერდი შენს მოწყობილობაზე.</p>
+      <div className="qr-code"><QRCodeSVG value={url} size={220} marginSize={2} title="გვერდის QR კოდი" /></div>
+      <a href={url}>{url}</a>
+    </dialog>
+  );
+}
+
+export function Navbar() {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
+
+  const openQr = () => {
+    setMenuOpen(false);
+    setQrUrl(window.location.href);
+  };
+
+  return (
+    <>
+      <header className="site-header">
+        <div className="container nav-inner">
+          <Link className="brand" href="/" onClick={() => setMenuOpen(false)}><span className="brand-mark">ს</span><span>სიტყვათლაბორატორია</span></Link>
+          <nav className="desktop-nav" aria-label="მთავარი ნავიგაცია">
+            {links.map((link) => <Link key={link.href} href={link.href} prefetch={link.href === "/" ? undefined : false} aria-current={pathname === link.href ? "page" : undefined}>{link.label}</Link>)}
+          </nav>
+          <div className="nav-actions">
+            <button type="button" className="qr-button" onClick={openQr} aria-label="QR კოდი"><QrIcon /><span>QR კოდი</span></button>
+            <button type="button" className="menu-button" aria-label={menuOpen ? "მენიუს დახურვა" : "მენიუს გახსნა"} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "×" : "☰"}</button>
+          </div>
+        </div>
+        {menuOpen && <nav id="mobile-nav" className="mobile-nav" aria-label="მობილური ნავიგაცია">
+          {links.map((link) => <Link key={link.href} href={link.href} prefetch={link.href === "/" ? undefined : false} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setMenuOpen(false)}>{link.label}<span aria-hidden="true">→</span></Link>)}
+          <button type="button" onClick={openQr}><QrIcon /> QR კოდი</button>
+        </nav>}
+      </header>
+      {menuOpen && <button className="menu-scrim" type="button" aria-label="მენიუს დახურვა" onClick={() => setMenuOpen(false)} />}
+      {qrUrl && <QrModal url={qrUrl} onClose={() => setQrUrl(null)} />}
+    </>
+  );
+}
