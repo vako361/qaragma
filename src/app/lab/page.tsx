@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LabStudio } from "./lab-studio";
 import styles from "./lab.module.css";
+import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
   title: "სინტაქსური სტუდია — ქარაგმა",
@@ -13,18 +14,7 @@ export default function LabPage() {
       <main className={styles.page}>
         <LabStudio />
       </main>
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div>
-            <strong>სიტყვათლაბორატორია — ქართული ენის ცოცხალი კოდი</strong>
-            <p>საგანმანათლებლო პროექტი ქართული ენის სწავლებისა და პოპულარიზაციისთვის.</p>
-          </div>
-          <div className="footer-reference">
-            <p>საცნობარო მასალა: ქართული ენის ეროვნული კორპუსი · ორთოგრაფიული ლექსიკონი</p>
-            <span>v1.0 · 2025</span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

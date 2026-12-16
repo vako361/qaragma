@@ -83,6 +83,16 @@
   background: var(--green-light);
 }
 
+.legendSpeech {
+  color: #6b21a8;
+  background: #f3e8ff;
+}
+
+.legendAdapted {
+  color: var(--green);
+  background: var(--green-light);
+}
+
 .controlsWrap {
   height: 185px;
   padding: 0 80px 32px;

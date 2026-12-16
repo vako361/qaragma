@@ -171,13 +171,13 @@
 }
 
 .converterWrap {
-  height: 683px;
+  min-height: 683px;
   padding: 0 80px 80px;
 }
 
 .converter {
   position: relative;
-  height: 603px;
+  min-height: 603px;
   padding: 32px;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -484,7 +484,7 @@
 }
 
 .explanations {
-  height: 130px;
+  height: auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
@@ -497,7 +497,7 @@
 
 .explanationCard {
   min-width: 0;
-  height: 130px;
+  min-height: 130px;
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   gap: 14px;

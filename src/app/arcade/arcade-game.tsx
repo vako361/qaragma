@@ -73,37 +73,6 @@ interface HudState {
   combo: number;
 }
 
-function createInitialEngine(): Engine {
-  return {
-    playerX: 0.5,
-    left: false,
-    right: false,
-    firing: false,
-    bullets: [],
-    entities: [
-      { id: 1, kind: "enemy", word: enemies[0].word, correction: enemies[0].correction, x: 0.16, y: 0.25, speed: 0.026, variant: 0 },
-      { id: 2, kind: "enemy", word: enemies[4].word, correction: enemies[4].correction, x: 0.82, y: 0.24, speed: 0.028, variant: 1 },
-      { id: 3, kind: "enemy", word: enemies[3].word, correction: enemies[3].correction, x: 0.32, y: 0.45, speed: 0.024, variant: 2 },
-      { id: 4, kind: "friendly", word: friendlies[0], x: 0.12, y: 0.67, speed: 0.022, variant: 0 },
-      { id: 5, kind: "friendly", word: friendlies[1], x: 0.86, y: 0.67, speed: 0.023, variant: 1 },
-      { id: 6, kind: "friendly", word: friendlies[2], x: 0.73, y: 0.51, speed: 0.021, variant: 2 },
-    ],
-    bursts: [
-      { id: 7, kind: "correct", word: "ბოლო ვადა", detail: "დედლაინი → ბოლო ვადა  +50", x: 0.5, y: 0.37, startedAt: performance.now() },
-    ],
-    score: 1450,
-    hp: 100,
-    wave: 2,
-    combo: 3,
-    destroyedInWave: 0,
-    lastSpawnAt: performance.now(),
-    lastShotAt: 0,
-    lastFrameAt: performance.now(),
-    running: true,
-    nextId: 8,
-  };
-}
-
 function createRestartedEngine(): Engine {
   return {
     playerX: 0.5,
@@ -366,8 +335,8 @@ export function ArcadeGame() {
   const arenaRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<AudioContext | null>(null);
   const mutedRef = useRef(false);
-  const engineRef = useRef<Engine>(createInitialEngine());
-  const [hud, setHud] = useState<HudState>({ hp: 100, wave: 2, score: 1450, combo: 3 });
+  const engineRef = useRef<Engine>(createRestartedEngine());
+  const [hud, setHud] = useState<HudState>({ hp: 100, wave: 1, score: 0, combo: 1 });
   const [status, setStatus] = useState<GameStatus>("playing");
   const [muted, setMuted] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
@@ -380,9 +349,16 @@ export function ArcadeGame() {
 
   const playSound = useCallback((kind: SoundKind) => {
     if (mutedRef.current) return;
-    const audio = audioRef.current ?? new AudioContext();
+    const AudioContextConstructor = window.AudioContext;
+    if (!AudioContextConstructor) {
+      console.warn("Web Audio API is unavailable in this browser.");
+      return;
+    }
+    const audio = audioRef.current ?? new AudioContextConstructor();
     audioRef.current = audio;
-    void audio.resume();
+    void audio.resume().catch((error: unknown) => {
+      console.warn("Could not resume arcade audio.", error);
+    });
 
     const start = audio.currentTime;
     const oscillator = audio.createOscillator();
@@ -444,6 +420,18 @@ export function ArcadeGame() {
     engineRef.current = createRestartedEngine();
     setHud({ hp: 100, wave: 1, score: 0, combo: 1 });
     setStatus("playing");
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = Number(window.localStorage.getItem(highScoreKey) ?? 0);
+        if (Number.isFinite(saved) && saved > 0) setBestScore(saved);
+      } catch (error) {
+        console.warn("Failed to restore the arcade high score.", error);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const toggleSound = useCallback(() => {
@@ -533,7 +521,7 @@ export function ArcadeGame() {
           id: engine.nextId++,
           kind: "friendly",
           word: friendlies[variant],
-          x: 0.1 + Math.random() * 0.8,
+          x: 0.25 + Math.random() * 0.5,
           y: -0.08,
           speed: 0.023 + engine.wave * 0.0015,
           variant,
@@ -547,7 +535,7 @@ export function ArcadeGame() {
         kind: "enemy",
         word: enemy.word,
         correction: enemy.correction,
-        x: 0.12 + Math.random() * 0.76,
+        x: 0.25 + Math.random() * 0.5,
         y: -0.08,
         speed: 0.025 + engine.wave * 0.0022,
         variant,
@@ -764,13 +752,21 @@ export function ArcadeGame() {
           <div className={styles.hudStats}>
             <div className={`${styles.hudPanel} ${styles.shieldPanel}`}>
               <span>ბასტიონი: {hud.hp}%</span>
-              <span className={styles.healthTrack} aria-label={`ბასტიონის სიმტკიცე ${hud.hp} პროცენტი`}>
+              <span
+                className={styles.healthTrack}
+                role="progressbar"
+                aria-label="ბასტიონის სიმტკიცე"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={hud.hp}
+              >
                 <i style={{ width: `${hud.hp}%` }} className={hud.hp <= 35 ? styles.healthDanger : undefined} />
               </span>
             </div>
             <div className={styles.hudPanel}>ტალღა: {hud.wave}/5</div>
             <div className={styles.hudPanel}><strong>ქულა: {hud.score.toLocaleString("en-US")}</strong></div>
             <div className={`${styles.hudPanel} ${styles.comboPanel}`}>x{hud.combo}</div>
+            <div className={styles.hudPanel}>რეკორდი: {bestScore.toLocaleString("en-US")}</div>
           </div>
           <button
             type="button"

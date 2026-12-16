@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { RoleSelector } from "@/components/role-selector";
+import { SiteFooter } from "@/components/site-footer";
 
 const missions = [
   {
     number: "01",
-    tag: "ლექსიკოლოგია",
-    title: "მისია 1: ფონემების სკალპელი",
+    tag: "ლექსიკა",
+    title: "ბასტიონი: ბარბარიზმების დაცვა",
     description:
-      "ლექსიკოლოგია და ბგერა-მნიშვნელობის კავშირი: დაშალე სიტყვა ფონემებად და აღმოაჩინე, როგორ იბადება მნიშვნელობა.",
-    count: "12 დავალება",
+      "ესროლე ბარბარიზმებს, დაიცავი ადაპტირებული ნასესხობები და სწორი ქართული ფორმები რეალურ დროში აღადგინე.",
+    count: "6 ბარბარიზმი · 3 ნასესხობა",
     href: "/arcade",
-    demo: "letters",
+    demo: "types",
   },
   {
     number: "02",
@@ -29,7 +30,7 @@ const missions = [
     description:
       "ნეოლოგიზმები და ნასესხობები: როგორც რედაქტორი, გადაწყვიტე, რომელი სიტყვა იმსახურებს ადგილს ქართულ ენაში.",
     count: "8 შემთხვევა",
-    href: "/xray",
+    href: "/decoder",
     demo: "types",
   },
 ] as const;
@@ -77,9 +78,6 @@ function WordPreview() {
 }
 
 function MissionDemo({ demo }: { demo: (typeof missions)[number]["demo"] }) {
-  if (demo === "letters") {
-    return <div className="demo-strip demo-letters">{Array.from("კაცი").map((letter) => <span key={letter}>{letter}</span>)}</div>;
-  }
   if (demo === "words") {
     return <div className="demo-strip demo-words"><span>მამამ</span><span>დაგვიანებული</span><span>პასუხი</span></div>;
   }
@@ -94,14 +92,15 @@ export default function Home() {
           <div className="hero-text">
             <div className="hero-badge"><i />ქართული ენის ინტერაქტიული რესურსი</div>
             <h1>ქართული ენა, როგორც <span>ცოცხალი კოდი</span></h1>
-            <p className="hero-description">სიტყვათლაბორატორია ინტერაქტიული სივრცეა, სადაც ქართულ სიტყვას ფონემებად და მორფემებად შლი, სინტაქსს თამაშით სწავლობ, ბარბარიზმებს კი ლიტერატურული ნორმით ცვლი — როგორც ენის კოდის მკვლევარი.</p>
+            <p className="hero-description">ქარაგმა ინტერაქტიული სივრცეა, სადაც ქართულ სიტყვას ფონემებად და მორფემებად შლი, სინტაქსს თამაშით სწავლობ, ბარბარიზმებს კი ლიტერატურული ნორმით ცვლი — როგორც ენის კოდის მკვლევარი.</p>
             <RoleSelector />
             <div className="hero-actions">
-              <Link className="button button-primary" href="/arcade" prefetch={false}>ლაბორატორიაში შესვლა <span aria-hidden="true">→</span></Link>
-              <Link className="button button-secondary" href="/xray" prefetch={false}>დეკოდერის ნახვა</Link>
+              <Link className="button button-primary" href="/lab" prefetch={false}>ლაბორატორიაში შესვლა <span aria-hidden="true">→</span></Link>
+              <Link className="button button-secondary" href="/decoder" prefetch={false}>დეკოდერის ნახვა</Link>
+              <Link className="button button-secondary" href="/archive" prefetch={false}>არქივის ნახვა</Link>
             </div>
             <div className="stats">
-              <div><strong>03</strong><span>მისია</span></div>
+              <div><strong>04</strong><span>მოდული</span></div>
               <div><strong>120</strong><span>კომბინაცია</span></div>
               <div><strong>05</strong><span>დაკარგული ასო</span></div>
             </div>
@@ -128,12 +127,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div><strong>სიტყვათლაბორატორია — ქართული ენის ცოცხალი კოდი</strong><p>საგანმანათლებლო პროექტი ქართული ენის სწავლებისა და პოპულარიზაციისთვის.</p></div>
-          <div className="footer-reference"><p>საცნობარო მასალა: ქართული ენის ეროვნული კორპუსი · ორთოგრაფიული ლექსიკონი</p><span>v1.0 · 2025</span></div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

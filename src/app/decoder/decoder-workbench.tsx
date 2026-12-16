@@ -164,7 +164,7 @@ const speechRules: DetectionRule[] = [
     id: "reported-o",
     tone: "speech",
     label: "მეტყველების ნაწილაკი -ო",
-    pattern: `(?<=${georgianRange})ო${afterBoundary}`,
+    pattern: `${beforeBoundary}${georgianRange}+ო${afterBoundary}`,
     explanation:
       "სიტყვაზე დართული -ო შეიძლება გადმოცემული მეტყველების ტონალური ნაწილაკი იყოს; კონტექსტი განსაზღვრავს მის ფუნქციას.",
     priority: -1,
@@ -444,7 +444,10 @@ export function DecoderWorkbench() {
   const searchRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const matches = useMemo(() => analyzeText(text), [text]);
-  const errors = matches.filter((match) => match.rule.tone === "error");
+  const errors = useMemo(
+    () => matches.filter((match) => match.rule.tone === "error"),
+    [matches],
+  );
 
   const visibleCards = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("ka");
@@ -533,6 +536,12 @@ export function DecoderWorkbench() {
           <span className={styles.legendError}>
             <i /> შეცდომა
           </span>
+          <span className={styles.legendSpeech}>
+            <i /> გადმოცემული მეტყველება
+          </span>
+          <span className={styles.legendAdapted}>
+            <i /> ადაპტირებული
+          </span>
           <span className={styles.legendValid}>
             <i /> ლიტერატურული ფორმა
           </span>
@@ -591,7 +600,8 @@ export function DecoderWorkbench() {
 
       <section className={styles.resultsFooter} aria-label="ანალიზის შედეგები">
         <span>
-          ნაჩვენებია {visibleCards.length} წესი 48-დან
+          ნაჩვენებია {visibleCards.length} სახელმძღვანელო წესი · ცოცხალ
+          ანალიზში {detectionRules.length}
         </span>
         <button type="button" onClick={openAnalyzer}>
           მეტის ჩვენება
@@ -603,6 +613,9 @@ export function DecoderWorkbench() {
         className={styles.analyzerDialog}
         aria-labelledby="analyzer-title"
         onClose={() => setAnalyzerOpen(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") event.currentTarget.close();
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
@@ -684,7 +697,7 @@ export function DecoderWorkbench() {
                   onClick={fixAll}
                   disabled={errors.length === 0}
                 >
-                  ყველას გასწორება
+                  ყველა შეცდომის გასწორება
                 </button>
               </div>
               <div className={styles.highlightPreview}>

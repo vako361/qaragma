@@ -5,7 +5,8 @@ import styles from "./lab.module.css";
 
 const words = ["მამამ", "შვილს", "დაგვიანებული", "პასუხი", "დაუბრუნა"] as const;
 const progressKey = "qaragma-lab-explored";
-const initialScore = 240;
+const scoreKey = "qaragma-lab-score";
+const reviewKey = "qaragma-lab-review-complete";
 
 type Word = (typeof words)[number];
 type Mission = 1 | 2 | 3;
@@ -38,21 +39,7 @@ function createPermutations(items: readonly Word[]): Word[][] {
   return result;
 }
 
-const permutations = createPermutations(words);
-const permutationIndex = new Map(
-  permutations.map((permutation, index) => [
-    permutation.join("|"),
-    ((index + 13) % permutations.length) + 1,
-  ]),
-);
-
-const initialExplored = new Set(
-  permutations
-    .slice(0, 14)
-    .map((permutation) => permutation.join("|")),
-);
-
-function variantNumber(order: readonly Word[]) {
+function variantNumber(order: readonly Word[], permutationIndex: Map<string, number>) {
   return permutationIndex.get(order.join("|")) ?? 1;
 }
 
@@ -164,17 +151,30 @@ export function LabStudio() {
   const [mission, setMission] = useState<Mission>(2);
   const [order, setOrder] = useState<Word[]>([...words]);
   const [selectedTile, setSelectedTile] = useState<number | null>(null);
-  const [draggedTile, setDraggedTile] = useState<number | null>(null);
-  const [explored, setExplored] = useState<Set<string>>(() => new Set(initialExplored));
-  const [score, setScore] = useState(initialScore);
+  const draggedTile = useRef<number | null>(null);
+  const [explored, setExplored] = useState<Set<string>>(() => new Set());
+  const [score, setScore] = useState(0);
   const [checked, setChecked] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [phonemes, setPhonemes] = useState([0, 0, 0, 0]);
   const [activePhoneme, setActivePhoneme] = useState(0);
+  const [phonemeComplete, setPhonemeComplete] = useState(false);
+  const [reviewComplete, setReviewComplete] = useState(false);
   const hintDialog = useRef<HTMLDialogElement>(null);
 
+  const permutations = useMemo(() => createPermutations(words), []);
+  const permutationIndex = useMemo(
+    () =>
+      new Map(
+        permutations.map((permutation, index) => [
+          permutation.join("|"),
+          index + 1,
+        ]),
+      ),
+    [permutations],
+  );
   const analysis = useMemo(() => analyzeOrder(order), [order]);
-  const currentVariant = variantNumber(order);
+  const currentVariant = variantNumber(order, permutationIndex);
   const phonemeWord = phonemes
     .map((choice, index) => phonemeData[index].alternatives[choice])
     .join("");
@@ -192,13 +192,18 @@ export function LabStudio() {
             return merged;
           });
         }
+        const savedScore = Number(window.localStorage.getItem(scoreKey) ?? 0);
+        if (Number.isFinite(savedScore) && savedScore >= 0) {
+          setScore(savedScore);
+        }
+        setReviewComplete(window.localStorage.getItem(reviewKey) === "true");
       } catch (error) {
         console.warn("Could not restore explored lab permutations.", error);
       }
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [permutationIndex]);
 
   useEffect(() => {
     const dialog = hintDialog.current;
@@ -237,14 +242,17 @@ export function LabStudio() {
   const checkArrangement = () => {
     const key = order.join("|");
     const nextExplored = new Set(explored);
+    let nextScore = score;
     if (!nextExplored.has(key)) {
       nextExplored.add(key);
-      setScore((current) => current + Math.max(10, Math.round(analysis.score / 2)));
+      nextScore += Math.max(10, Math.round(analysis.score / 2));
     }
+    setScore(nextScore);
     setExplored(nextExplored);
     setChecked(true);
     try {
       window.localStorage.setItem(progressKey, JSON.stringify([...nextExplored]));
+      window.localStorage.setItem(scoreKey, String(nextScore));
     } catch (error) {
       console.warn("Could not persist explored lab permutations.", error);
     }
@@ -260,6 +268,26 @@ export function LabStudio() {
     setChecked(false);
   };
 
+  const recordReview = () => {
+    if (reviewComplete) return;
+    const nextScore = score + 20;
+    setReviewComplete(true);
+    setScore(nextScore);
+    try {
+      window.localStorage.setItem(reviewKey, "true");
+      window.localStorage.setItem(scoreKey, String(nextScore));
+    } catch (error) {
+      console.warn("Could not persist the lab review.", error);
+    }
+  };
+
+  const hintText =
+    mission === 1
+      ? "დააწკაპუნე თითოეულ ფონემაზე და დააკვირდი, როგორ იცვლება სიტყვა „კაცი“. ბოლოს გამოიყენე „საწყისი ფორმა“ შედეგის აღსადგენად."
+      : mission === 2
+        ? "სიტყვა „დაგვიანებული“ საპასუხო სიტუაციის კორეზე მიუთითებს. სცადე ის ზმნასთან და სიტყვა „პასუხთან“ უფრო ახლოს განათავსო."
+        : "შეადარე სამი რეცენზენტის არგუმენტი და შემდეგ ჩაწერე შენი შეფასება ერთი შეხებით.";
+
   return (
     <section className={styles.shell} aria-label="სინტაქსისა და ევოლუციის სტუდია">
       <div className={styles.headerBar}>
@@ -267,7 +295,7 @@ export function LabStudio() {
           {[
             { number: 1 as const, label: "ფონემები" },
             { number: 2 as const, label: "სინტაქსი" },
-            { number: 3 as const, label: "სანქცია" },
+            { number: 3 as const, label: "რეცენზენტები" },
           ].map((step, index) => (
             <div className={styles.stepWrap} key={step.number}>
               <button
@@ -297,7 +325,7 @@ export function LabStudio() {
             <div className={styles.missionTabs} role="tablist" aria-label="მისიის არჩევა">
               <button role="tab" type="button" aria-selected={mission === 1} onClick={() => changeMission(1)}>მისია 1 · ფონემები</button>
               <button role="tab" type="button" aria-selected={mission === 2} onClick={() => changeMission(2)}>მისია 2 · სინტაქსი</button>
-              <button role="tab" type="button" aria-selected={mission === 3} onClick={() => changeMission(3)}>მისია 3 · სანქცია</button>
+              <button role="tab" type="button" aria-selected={mission === 3} onClick={() => changeMission(3)}>მისია 3 · რეცენზენტები</button>
             </div>
 
             {mission === 2 && (
@@ -312,7 +340,7 @@ export function LabStudio() {
                 </div>
 
                 <div className={styles.wordTray}>
-                  <div className={styles.trayHeader}><span>სიტყვების ლენტა · გადაათრიე</span><span>DRAG &amp; DROP</span></div>
+                  <div className={styles.trayHeader}><span>გადაათრიე ან აირჩიე ორი სიტყვა პოზიციის გასაცვლელად</span><span>DRAG &amp; DROP · TAP</span></div>
                   <div className={styles.wordStrip}>
                     {order.map((word, index) => (
                       <div className={styles.wordSlot} key={word}>
@@ -321,7 +349,7 @@ export function LabStudio() {
                           className={`${styles.wordTile} ${word === "დაგვიანებული" ? styles.focusTile : ""} ${selectedTile === index ? styles.selectedTile : ""}`}
                           draggable
                           onDragStart={(event) => {
-                            setDraggedTile(index);
+                            draggedTile.current = index;
                             event.dataTransfer.effectAllowed = "move";
                             event.dataTransfer.setData("text/plain", word);
                           }}
@@ -331,10 +359,14 @@ export function LabStudio() {
                           }}
                           onDrop={(event) => {
                             event.preventDefault();
-                            if (draggedTile !== null) moveTile(draggedTile, index);
-                            setDraggedTile(null);
+                            if (draggedTile.current !== null) {
+                              moveTile(draggedTile.current, index);
+                            }
+                            draggedTile.current = null;
                           }}
-                          onDragEnd={() => setDraggedTile(null)}
+                          onDragEnd={() => {
+                            draggedTile.current = null;
+                          }}
                           onClick={() => selectOrSwap(index)}
                           aria-pressed={selectedTile === index}
                           aria-label={`${word}, პოზიცია ${index + 1}. აირჩიე მეორე სიტყვა გასაცვლელად`}
@@ -347,7 +379,7 @@ export function LabStudio() {
                   </div>
                 </div>
 
-                <div className={styles.currentSentence}>
+                <div className={styles.currentSentence} aria-live="polite">
                   <span>მიმდინარე წყობა</span>
                   <p>{order.map((word) => word === "დაგვიანებული" ? <b key={word}>{word}</b> : <span key={word}>{word}</span>)}.</p>
                 </div>
@@ -377,8 +409,16 @@ export function LabStudio() {
                         className={`${styles.phonemeTile} ${activePhoneme === index ? styles.activePhoneme : ""} ${phonemes[index] === phoneme.alternatives.length - 1 && phoneme.alternatives.at(-1) === "" ? styles.removedPhoneme : ""}`}
                         onClick={() => {
                           setActivePhoneme(index);
-                          setPhonemes((current) => current.map((value, position) => position === index ? (value + 1) % phonemeData[index].alternatives.length : value));
+                          setPhonemes((current) =>
+                            current.map((value, position) =>
+                              position === index
+                                ? (value + 1) % phonemeData[index].alternatives.length
+                                : value,
+                            ),
+                          );
+                          setPhonemeComplete(true);
                         }}
+                        aria-label={`${phoneme.letter} ფონემის შეცვლა. მიმდინარე ფორმა: ${phonemeData[index].alternatives[phonemes[index]] || "ამოღებულია"}`}
                       >
                         <span>{phonemeData[index].alternatives[phonemes[index]] || "∅"}</span>
                         <small>{index + 1}</small>
@@ -395,7 +435,10 @@ export function LabStudio() {
                     <p>{phonemeData[activePhoneme].explanation}</p>
                     <button
                       type="button"
-                      onClick={() => setPhonemes([0, 0, 0, 0])}
+                      onClick={() => {
+                        setPhonemes([0, 0, 0, 0]);
+                        setPhonemeComplete(false);
+                      }}
                     >
                       საწყისი ფორმა
                     </button>
@@ -411,7 +454,7 @@ export function LabStudio() {
                   <span className={styles.counterBadge}>3 REVIEWERS</span>
                 </div>
                 <div className={styles.promptBox}>
-                  <span>დავალება:</span> შეაფასე სიტყვა „რებრენდინგი“ სხვადასხვა რეცენზენტის ხედვით. დეტალური სანქციის მოდული მოგვიანებით ცალკე კონტექსტს მიიღებს.
+                  <span>დავალება:</span> შეაფასე სიტყვა „რებრენდინგი“ სამი რეცენზენტის ხედვით და გადაწყვიტე, როდის არის მისი გამოყენება გასაგები.
                 </div>
                 <div className={styles.reviewBoard}>
                   {[
@@ -424,33 +467,40 @@ export function LabStudio() {
                       <div><h2>{title}</h2><p>{text}</p></div>
                     </article>
                   ))}
-                  <button type="button" className={styles.primaryButton} onClick={() => setScore((current) => current + 20)}>
-                    <CheckIcon />რეცენზიის ჩაწერა
+                  <button
+                    type="button"
+                    className={styles.primaryButton}
+                    onClick={recordReview}
+                    disabled={reviewComplete}
+                  >
+                    <CheckIcon />{reviewComplete ? "რეცენზია ჩაწერილია" : "რეცენზიის ჩაწერა"}
                   </button>
                 </div>
               </>
             )}
           </section>
 
-          <section className={`${styles.analysisCard} ${styles[analysis.tone]}`}>
-            <div className={styles.feedbackIcon}><CheckIcon /></div>
-            <div className={styles.feedbackContent}>
-              <div className={styles.feedbackBadges}>
-                <span><i />{checked ? analysis.label : "სწორი წყობა"}</span>
-                <strong>{checked ? `+${Math.max(10, Math.round(analysis.score / 2))} ქულა` : "ბუნებრიობა"}</strong>
-                <em>{analysis.score}%</em>
+          {mission === 2 && (
+            <section className={`${styles.analysisCard} ${styles[analysis.tone]}`}>
+              <div className={styles.feedbackIcon}><CheckIcon /></div>
+              <div className={styles.feedbackContent}>
+                <div className={styles.feedbackBadges}>
+                  <span><i />{checked ? analysis.label : "შიდა ანალიზი"}</span>
+                  <strong>{checked ? `+${Math.max(10, Math.round(analysis.score / 2))} ქულა` : "ბუნებრიობა"}</strong>
+                  <em>{analysis.score}%</em>
+                </div>
+                <h2>
+                  ენათმეცნიერული ანალიზი — {analysis.label} (ვარიანტი #{currentVariant} / {permutations.length})
+                </h2>
+                <p>{analysis.body}</p>
               </div>
-              <h2>
-                ენათმეცნიერული ანალიზი — {analysis.tone === "natural" ? "სტილისტურად მონიშნული" : analysis.tone === "marked" ? "სტილისტურად მონიშნული" : "დასაბალანსებელი"} წყობა (ვარიანტი #{currentVariant} / 120)
-              </h2>
-              <p>{analysis.body}</p>
-            </div>
-          </section>
+            </section>
+          )}
         </div>
 
         <aside className={styles.sidePanel}>
           <section className={styles.phonemeCard}>
-            <div className={styles.cardHeader}><h2>მისია 1 · ფონემები</h2><span><i />დასრულებული</span></div>
+            <div className={styles.cardHeader}><h2>მისია 1 · ფონემები</h2><span><i />{phonemeComplete ? "დასრულებული" : "ინტერაქტიული"}</span></div>
             <div className={styles.letterTokens}>
               {phonemeData.map((phoneme, index) => (
                 <button
@@ -467,11 +517,11 @@ export function LabStudio() {
                 </button>
               ))}
             </div>
-            <p>სიტყვა „კაცი“ 4 ფონემად დაიშალა და მნიშვნელობის ბირთვი გამოიყო.</p>
+            <p>სიტყვა „კაცი“ 4 ფონემად იყოფა. დააწკაპუნე თითოეულ ასოზე ცვლილების შესამოწმებლად.</p>
           </section>
 
           <section className={styles.reviewersCard}>
-            <div className={styles.cardHeader}><h2>მისია 3 · რეცენზენტები</h2><span className={styles.soonPill}>მალე</span></div>
+            <div className={styles.cardHeader}><h2>მისია 3 · რეცენზენტები</h2><span className={styles.soonPill}>{reviewComplete ? "დასრულებული" : "ინტერაქტიული"}</span></div>
             <div className={styles.reviewers}>
               {[
                 ["ე", "ენათმეცნიერი", "ნორმისა და ეტიმოლოგიის შეფასება", "green"],
@@ -488,7 +538,7 @@ export function LabStudio() {
 
           <section className={styles.progressCard}>
             <div className={styles.cardHeader}><h2>მიმდინარეობა</h2><strong>{explored.size} / 120</strong></div>
-            <div className={styles.progressTrack} aria-label={`გამოკვლეულია ${explored.size} 120 კომბინაციიდან`}>
+            <div className={styles.progressTrack} role="progressbar" aria-valuemin={0} aria-valuemax={120} aria-valuenow={explored.size} aria-label={`გამოკვლეულია ${explored.size} 120 კომბინაციიდან`}>
               <i style={{ width: `${(explored.size / 120) * 100}%` }} />
             </div>
             <p>გამოკვლეულია {explored.size} წყობა 120 შესაძლო კომბინაციიდან.</p>
@@ -501,6 +551,9 @@ export function LabStudio() {
         className={styles.hintDialog}
         aria-labelledby="hint-title"
         onClose={() => setShowHint(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") event.currentTarget.close();
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) setShowHint(false);
         }}
@@ -509,11 +562,9 @@ export function LabStudio() {
           <h2 id="hint-title">მინიშნება</h2>
           <button type="button" onClick={() => setShowHint(false)} aria-label="მინიშნების დახურვა">×</button>
         </div>
-        <p>სიტყვა „დაგვიანებული“ საპასუხო სიტუაციის კორეზე მიუთითებს. სცადე ის ზმნასთან და სიტყვა „პასუხთან“ უფრო ახლოს განათავსო.</p>
+        <p>{hintText}</p>
         <button type="button" onClick={() => setShowHint(false)}>გასაგებია</button>
       </dialog>
-
-      {/* A dedicated section can replace this wrapper when the Archive Figma frame is supplied. */}
     </section>
   );
 }

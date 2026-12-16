@@ -131,6 +131,13 @@ const orthographyRules: ConversionRule[] = [
       "სახელის ბოლოკიდური -ი ძველ ფორმაში იოტისმაგვარი -ჲ-თი იწერებოდა.",
   },
   {
+    from: "ველი",
+    to: "ჳელი",
+    glyph: "ჳ",
+    explanation:
+      "ფორმა „ჳელი“ ძველი ორთოგრაფიის უ/ვ-ს გრაფიკულ ვარიანტს აჩვენებს.",
+  },
+  {
     from: "ჩვენ",
     to: "ჩუენ",
     glyph: "უე",
@@ -211,7 +218,7 @@ const presets: Array<{
   {
     label: "ყველა ნიშანი",
     mode: "orthography",
-    text: "ქრისტე ენაი ხელმწიფე ჩვენ ჰოი",
+    text: "ქრისტე ენაი ველი ხელმწიფე ჩვენ ჰოი",
   },
   {
     label: "ქარაგმა",
@@ -453,7 +460,7 @@ export function ArchiveWorkbench() {
             <div className={styles.matchBadge}>
               <i />
               {conversion.count}{" "}
-              ასო ნაპოვნია
+              ჩანაცვლება
             </div>
           </header>
 
@@ -563,7 +570,7 @@ export function ArchiveWorkbench() {
             aria-hidden={!showExplanations}
             data-visible={showExplanations}
           >
-            {activeRules.slice(0, 3).map((rule) => (
+            {activeRules.map((rule) => (
               <article className={styles.explanationCard} key={rule.from}>
                 <span className={styles.explanationGlyph}>{rule.glyph}</span>
                 <div>
@@ -591,6 +598,9 @@ export function ArchiveWorkbench() {
         className={styles.historyDialog}
         aria-labelledby="letter-title"
         onClose={() => setSelectedLetter(null)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") event.currentTarget.close();
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}

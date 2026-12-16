@@ -410,6 +410,11 @@
   color: #fff;
 }
 
+.primaryButton:disabled {
+  cursor: default;
+  opacity: 0.68;
+}
+
 .secondaryButton {
   min-width: 230px;
   background: #fff;

@@ -6,11 +6,13 @@ import "./globals.css";
 const georgian = Noto_Sans_Georgian({
   variable: "--font-georgian",
   subsets: ["georgian", "latin"],
+  display: "swap",
 });
 
 const mono = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
