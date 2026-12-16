@@ -7,6 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 
 const links = [
   { href: "/", label: "მთავარი" },
+  { href: "/translator", label: "მთარგმნელი", primary: true },
   { href: "/arcade", label: "ბასტიონი" },
   { href: "/lab", label: "ლაბორატორია" },
   { href: "/decoder", label: "დეკოდერი" },
@@ -83,7 +84,7 @@ export function Navbar() {
         <div className="container nav-inner">
           <Link className="brand" href="/" onClick={() => setMenuPath(null)}><span className="brand-mark">ქ</span><span>ქარაგმა</span></Link>
           <nav className="desktop-nav" aria-label="მთავარი ნავიგაცია">
-            {links.map((link) => <Link key={link.href} href={link.href} prefetch={false} aria-current={isActive(pathname, link.href) ? "page" : undefined}>{link.label}</Link>)}
+            {links.map((link) => <Link key={link.href} className={link.primary ? "nav-primary" : undefined} href={link.href} prefetch={false} aria-current={isActive(pathname, link.href) ? "page" : undefined}>{link.label}</Link>)}
           </nav>
           <div className="nav-actions">
             <button type="button" className="qr-button" onClick={openQr} aria-label="QR კოდი"><QrIcon /><span>QR კოდი</span></button>
@@ -91,7 +92,7 @@ export function Navbar() {
           </div>
         </div>
         {menuOpen && <nav id="mobile-nav" className="mobile-nav" aria-label="მობილური ნავიგაცია">
-          {links.map((link) => <Link key={link.href} href={link.href} prefetch={false} aria-current={isActive(pathname, link.href) ? "page" : undefined} onClick={() => setMenuPath(null)}>{link.label}<span aria-hidden="true">→</span></Link>)}
+          {links.map((link) => <Link key={link.href} className={link.primary ? "nav-primary" : undefined} href={link.href} prefetch={false} aria-current={isActive(pathname, link.href) ? "page" : undefined} onClick={() => setMenuPath(null)}>{link.label}<span aria-hidden="true">→</span></Link>)}
           <button type="button" onClick={openQr}><QrIcon /> QR კოდი</button>
         </nav>}
       </header>
