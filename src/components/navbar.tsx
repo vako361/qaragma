@@ -9,7 +9,7 @@ const links = [
   { href: "/", label: "მთავარი" },
   { href: "/arcade", label: "ლაბორატორია" },
   { href: "/decoder", label: "დეკოდერი" },
-  { href: "/lab", label: "არქივი" },
+  { href: "/archive", label: "არქივი" },
 ];
 
 function QrIcon() {
