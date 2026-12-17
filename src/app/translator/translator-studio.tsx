@@ -373,6 +373,37 @@ export function TranslatorStudio() {
             </div>
           )}
 
+          <details className={styles.letterReference}>
+            <summary>ხუთი ამოღებული ასო <span>ძველი ანბანი</span></summary>
+            <div>
+              <article>
+                <strong>ჲ</strong>
+                <p><b>იოტა</b> — /ი/-ს ძველი ფუნქცია და ნახევარხმოვანი გადმოცემა.</p>
+                <small>ქუეყანაჲ → ქვეყანა</small>
+              </article>
+              <article>
+                <strong>ჱ</strong>
+                <p><b>ე-მერვე</b> — ისტორიული ხმოვანი, ხშირად თანამედროვე ე-ს შეესაბამება.</p>
+                <small>ქრისტჱ → ქრისტე</small>
+              </article>
+              <article>
+                <strong>ჳ</strong>
+                <p><b>ვიე</b> — ძველი ორთოგრაფიული ნიშანი, თანამედროვე /ვ/-ს კონტექსტებით.</p>
+                <small>მკჳდრი → მკვიდრი</small>
+              </article>
+              <article>
+                <strong>ჴ</strong>
+                <p><b>ხარი</b> — ხარისებრი ბგერა; შემონახულია მთის დიალექტებსა და სვანურში.</p>
+                <small>ჴელი → ხელი</small>
+              </article>
+              <article>
+                <strong>ჵ</strong>
+                <p><b>ჰოე</b> — ხშირგასმული არქაული ნიშანი; იშვიათი კლასიკურ ტექსტში.</p>
+                <small>ჵ → ჰოი</small>
+              </article>
+            </div>
+          </details>
+
           {inputMode === "pdf" ? (
             <>
               <div

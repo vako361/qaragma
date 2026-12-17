@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
+import { ARCADE_ENEMIES, ARCADE_FRIENDLIES } from "../src/lib/arcadeTargets";
 import {
   decodeLegacyGeorgian,
   type LegacyGeorgianEncodingMode,
@@ -27,6 +28,22 @@ const legacyExcerpt = `qaragmebis gaxsna
 Zvel beWdur daviTnSi qaragmebiT dabeWdili sityvebis nimuSebi: R o$~ - RmerTo; u K~isa - uflisa; u K~o - ufalo; r& - rameTu; ad& - aramed; x & - xolo; d b~a - dideba; f~d - friad; v~a - viTarca; w~e - winaSe; y~d - yovlad; w~sa - wmidasa; uk&e - ukunisamde.
 a) ad - aramed, adbdes - adidebdes, an - amen, anglzi - angelozi, akxa - akurTxa
 glbaY - galobaY, gnbY - gonebaY, bWni - bWeni`;
+
+test("ბასტიონის ნორმატიული სამიზნეები და მეგობრული ნასესხობები სრულია", () => {
+  assert.deepEqual(ARCADE_ENEMIES, [
+    { word: "ვშეურაცხყოფ", correction: "შეურაცხვყოფ" },
+    { word: "უარყვია", correction: "უარუყვია" },
+    { word: "ტეხავს", correction: "ტეხს" },
+    { word: "გლეჯავს", correction: "გლეჯს" },
+    { word: "რებრენდინგი", correction: "განახლება" },
+    { word: "დედლაინი", correction: "ბოლო ვადა" },
+    { word: "შოპინგი", correction: "საყიდლები" },
+    { word: "ათი წლის უკან", correction: "ათი წლის წინ" },
+    { word: "თეთრათ", correction: "თეთრად" },
+    { word: "2002 წელში", correction: "2002 წელს" },
+  ]);
+  assert.deepEqual(ARCADE_FRIENDLIES, ["ოთახი", "საათი", "ბალიში"]);
+});
 
 const translationCases: TranslationCase[] = [
   {

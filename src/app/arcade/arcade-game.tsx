@@ -1,18 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ARCADE_ENEMIES, ARCADE_FRIENDLIES } from "@/lib/arcadeTargets";
 import styles from "./arcade.module.css";
-
-const enemies = [
-  { word: "რებრენდინგი", correction: "განახლება" },
-  { word: "დედლაინი", correction: "ბოლო ვადა" },
-  { word: "შოპინგი", correction: "საყიდლები" },
-  { word: "ათი წლის უკან", correction: "ათი წლის წინ" },
-  { word: "ვშეურაცხყოფ", correction: "შეურაცხვყოფ" },
-  { word: "ტეხავს", correction: "ტეხს" },
-] as const;
-
-const friendlies = ["ოთახი", "საათი", "ბალიში"] as const;
 const highScoreKey = "qaragma-arcade-high-score";
 
 type GameStatus = "playing" | "over" | "victory";
@@ -514,13 +504,15 @@ export function ArcadeGame() {
       if (engine.entities.length >= 9 || now - engine.lastSpawnAt < Math.max(950, 2100 - engine.wave * 130)) return;
       engine.lastSpawnAt = now;
       const friendly = Math.random() < 0.3;
-      const variant = Math.floor(Math.random() * (friendly ? friendlies.length : enemies.length));
+      const variant = Math.floor(
+        Math.random() * (friendly ? ARCADE_FRIENDLIES.length : ARCADE_ENEMIES.length),
+      );
 
       if (friendly) {
         engine.entities.push({
           id: engine.nextId++,
           kind: "friendly",
-          word: friendlies[variant],
+          word: ARCADE_FRIENDLIES[variant],
           x: 0.25 + Math.random() * 0.5,
           y: -0.08,
           speed: 0.023 + engine.wave * 0.0015,
@@ -529,7 +521,7 @@ export function ArcadeGame() {
         return;
       }
 
-      const enemy = enemies[variant];
+      const enemy = ARCADE_ENEMIES[variant];
       engine.entities.push({
         id: engine.nextId++,
         kind: "enemy",

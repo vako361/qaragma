@@ -4,9 +4,6 @@ const links = [
   { href: "/", label: "მთავარი" },
   { href: "/translator", label: "მთარგმნელი" },
   { href: "/arcade", label: "ბასტიონი" },
-  { href: "/lab", label: "ლაბორატორია" },
-  { href: "/decoder", label: "დეკოდერი" },
-  { href: "/archive", label: "არქივი" },
 ];
 
 interface SiteFooterProps {

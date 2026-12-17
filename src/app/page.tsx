@@ -9,7 +9,7 @@ const missions = [
     title: "ძველი ქართულიდან თანამედროვე ქართულზე",
     description:
       "ატვირთე ძველი ქართული PDF ან ჩასვი ტექსტი: ქარაგმები, არქაული ასოები, ზმნისწინები და კლასიკური ლექსიკა ბუნებრივ თანამედროვე ქართულად გადაიქცევა.",
-    count: "197 სიტყვა · 5 ფენა",
+    count: "250+ სიტყვა · 5 ფენა",
     href: "/translator",
     demo: "translation",
   },
@@ -19,39 +19,9 @@ const missions = [
     title: "ბასტიონი: ბარბარიზმების დაცვა",
     description:
       "ესროლე ბარბარიზმებს, დაიცავი ადაპტირებული ნასესხობები და სწორი ქართული ფორმები რეალურ დროში აღადგინე.",
-    count: "6 ბარბარიზმი · 3 ნასესხობა",
+    count: "10 სამიზნე · 3 ნასესხობა",
     href: "/arcade",
     demo: "types",
-  },
-  {
-    number: "03",
-    tag: "სინტაქსი",
-    title: "მისია 2: სინტაქსური არქიტექტორი",
-    description:
-      "120 სიტყვათწყობის კომბინაცია: გადაადგილე სიტყვები და იპოვე ადგილი, სადაც ლოგიკური მახვილი ჟღერს ყველაზე ზუსტად.",
-    count: "120 კომბინაცია",
-    href: "/lab",
-    demo: "words",
-  },
-  {
-    number: "04",
-    tag: "ლექსიკა",
-    title: "მისია 3: სიტყვის სანქცირება",
-    description:
-      "ნეოლოგიზმები და ნასესხობები: როგორც რედაქტორი, გადაწყვიტე, რომელი სიტყვა იმსახურებს ადგილს ქართულ ენაში.",
-    count: "8 შემთხვევა",
-    href: "/decoder",
-    demo: "types",
-  },
-  {
-    number: "05",
-    tag: "არქივი",
-    title: "დაკარგული ასოები და ქარაგმები",
-    description:
-      "გაიცანი ხუთი ისტორიული ასო და გადააქციე თანამედროვე ფორმები ხელნაწერულ ქარაგმებად, ნაბიჯ-ნაბიჯ განმარტებით.",
-    count: "5 ასო · 7 ქარაგმა",
-    href: "/archive",
-    demo: "letters",
   },
 ] as const;
 
@@ -101,12 +71,6 @@ function MissionDemo({ demo }: { demo: (typeof missions)[number]["demo"] }) {
   if (demo === "translation") {
     return <div className="demo-strip demo-translation"><span>ღ~ი</span><span>→</span><strong>ღმერთი</strong><small>PDF</small></div>;
   }
-  if (demo === "letters") {
-    return <div className="demo-strip demo-letters"><span>ჲ</span><span>ჱ</span><span>ჳ</span><span>ჴ</span><span>ჵ</span></div>;
-  }
-  if (demo === "words") {
-    return <div className="demo-strip demo-words"><span>მამამ</span><span>დაგვიანებული</span><span>პასუხი</span></div>;
-  }
   return <div className="demo-strip demo-types"><span>ნეოლოგიზმი</span><span>ნასესხობა</span></div>;
 }
 
@@ -118,18 +82,16 @@ export default function Home() {
           <div className="hero-text">
             <div className="hero-badge"><i />ქართული ენის ინტერაქტიული რესურსი</div>
             <h1>ძველი ქართული, <span>თანამედროვე ხმით</span></h1>
-            <p className="hero-description">PDF-იდან ქარაგმებისა და არქაული ორთოგრაფიის აღმოჩენიდან თანამედროვე ქართულ დოკუმენტამდე — ქარაგმა აერთიანებს ტექსტის თარგმნას, ანოტაციებს და ენის ინტერაქტიულ ლაბორატორიას.</p>
+            <p className="hero-description">ქარაგმებისა და არქაული ორთოგრაფიის PDF-დან თანამედროვე ქართულ დოკუმენტამდე — ერთი მთავარი ლინგვისტური სტუდია და ინტერაქტიული ბარბარიზმების თამაში.</p>
             <RoleSelector />
             <div className="hero-actions">
               <Link className="button button-primary" href="/translator" prefetch={false}>PDF და ტექსტის თარგმნა <span aria-hidden="true">→</span></Link>
-              <Link className="button button-secondary" href="/lab" prefetch={false}>ლაბორატორია</Link>
-              <Link className="button button-secondary" href="/decoder" prefetch={false}>დეკოდერის ნახვა</Link>
-              <Link className="button button-secondary" href="/archive" prefetch={false}>არქივის ნახვა</Link>
+              <Link className="button button-secondary" href="/arcade" prefetch={false}>ბასტიონში თამაში</Link>
             </div>
             <div className="stats">
-              <div><strong>05</strong><span>მოდული</span></div>
-              <div><strong>120</strong><span>კომბინაცია</span></div>
-              <div><strong>197</strong><span>ლექსიკური წყვილი</span></div>
+              <div><strong>03</strong><span>მარშრუტი</span></div>
+              <div><strong>10</strong><span>ნორმატიული სამიზნე</span></div>
+              <div><strong>250+</strong><span>ლექსიკური წყვილი</span></div>
             </div>
           </div>
           <TranslationPreview />
@@ -137,9 +99,9 @@ export default function Home() {
 
         <section className="missions container" aria-labelledby="missions-title">
           <div className="section-heading">
-            <span className="mono-label">{"// TOOLS · 05"}</span>
-            <h2 id="missions-title">ხუთი გზა ძველი და ახალი ქართული ენისკენ</h2>
-            <p>თითოეული სტუდია ენის განსხვავებულ შრეს ამოწმებს: ხელნაწერის ქარაგმიდან ლექსიკამდე, სინტაქსსა და სიტყვათწყობამდე.</p>
+            <span className="mono-label">{"// TOOLS · 02"}</span>
+            <h2 id="missions-title">ორი ფოკუსირებული გზა ქართულ ენაში</h2>
+            <p>მთარგმნელი არქაული ტექსტს თანამედროვე ქართულად გადააქვს, ბასტიონი კი სწორ ნორმატიულ ფორმებს თამაშით ამაგრებს.</p>
           </div>
           <div className="mission-grid">
             {missions.map((mission) => (

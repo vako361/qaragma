@@ -9,18 +9,12 @@ const links = [
   { href: "/", label: "მთავარი" },
   { href: "/translator", label: "მთარგმნელი", primary: true },
   { href: "/arcade", label: "ბასტიონი" },
-  { href: "/lab", label: "ლაბორატორია" },
-  { href: "/decoder", label: "დეკოდერი" },
-  { href: "/archive", label: "არქივი" },
 ];
 
 function isActive(pathname: string, href: string) {
   const normalizedPath = pathname.replace(/\/$/, "") || "/";
   const normalizedHref = href.replace(/\/$/, "") || "/";
-  return (
-    normalizedPath === normalizedHref ||
-    (normalizedPath === "/xray" && normalizedHref === "/decoder")
-  );
+  return normalizedPath === normalizedHref;
 }
 
 function QrIcon() {
