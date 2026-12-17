@@ -1,3 +1,9 @@
+import {
+  decodeLegacyGeorgian,
+  type LegacyGeorgianDecodeResult,
+  type LegacyGeorgianEncodingMode,
+} from "./legacyGeorgianDecoder";
+
 export type TranslationLayer =
   | "ქარაგმა"
   | "ასო-ბგერა"
@@ -15,6 +21,7 @@ export interface TranslationChange {
 export interface TranslationResult {
   text: string;
   changes: TranslationChange[];
+  legacyEncoding: LegacyGeorgianDecodeResult;
   stats: {
     sourceCharacters: number;
     translatedCharacters: number;
@@ -26,6 +33,10 @@ export interface TranslationPage {
   number: number;
   source: string;
   translated: TranslationResult;
+}
+
+export interface TranslationOptions {
+  legacyEncoding?: LegacyGeorgianEncodingMode;
 }
 
 const georgianLetters = "[\\u10A0-\\u10FF]";
@@ -647,6 +658,7 @@ function modernizeMorphology(state: MutableTranslationState) {
   state.text = state.text.replace(
     genitiveSuffix,
     (match, stem: string) => {
+      if (match === "უფლისა") return match;
       const replacement = `${stem}ის`;
       recordChange(
         state,
@@ -704,9 +716,16 @@ function modernizeVerbs(state: MutableTranslationState) {
   }
 }
 
-export function translateOldGeorgian(source: string): TranslationResult {
+export function translateOldGeorgian(
+  source: string,
+  options: TranslationOptions = {},
+): TranslationResult {
+  const legacyEncoding = decodeLegacyGeorgian(
+    source,
+    options.legacyEncoding ?? "auto",
+  );
   const state: MutableTranslationState = {
-    text: source.normalize("NFC"),
+    text: legacyEncoding.text.normalize("NFC"),
     changes: [],
   };
 
@@ -731,6 +750,7 @@ export function translateOldGeorgian(source: string): TranslationResult {
   return {
     text: state.text,
     changes: state.changes,
+    legacyEncoding,
     stats: {
       sourceCharacters: source.length,
       translatedCharacters: state.text.length,
@@ -739,11 +759,14 @@ export function translateOldGeorgian(source: string): TranslationResult {
   };
 }
 
-export function translateDocumentPages(sources: string[]): TranslationPage[] {
+export function translateDocumentPages(
+  sources: string[],
+  options: TranslationOptions = {},
+): TranslationPage[] {
   return sources.map((source, index) => ({
     number: index + 1,
     source,
-    translated: translateOldGeorgian(source),
+    translated: translateOldGeorgian(source, options),
   }));
 }
 

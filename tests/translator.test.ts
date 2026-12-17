@@ -4,6 +4,10 @@ import { after, test } from "node:test";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
 import {
+  decodeLegacyGeorgian,
+  type LegacyGeorgianEncodingMode,
+} from "../src/lib/legacyGeorgianDecoder";
+import {
   OLD_GEORGIAN_LEXICON,
   translateDocumentPages,
   translateOldGeorgian,
@@ -18,6 +22,11 @@ interface TranslationCase {
 }
 
 const report: Array<{ title: string; input: string; output: string }> = [];
+
+const legacyExcerpt = `qaragmebis gaxsna
+Zvel beWdur daviTnSi qaragmebiT dabeWdili sityvebis nimuSebi: R o$~ - RmerTo; u K~isa - uflisa; u K~o - ufalo; r& - rameTu; ad& - aramed; x & - xolo; d b~a - dideba; f~d - friad; v~a - viTarca; w~e - winaSe; y~d - yovlad; w~sa - wmidasa; uk&e - ukunisamde.
+a) ad - aramed, adbdes - adidebdes, an - amen, anglzi - angelozi, akxa - akurTxa
+glbaY - galobaY, gnbY - gonebaY, bWni - bWeni`;
 
 const translationCases: TranslationCase[] = [
   {
@@ -126,6 +135,122 @@ test("ლექსიკონი შეიცავს 250-ზე მეტ დ
     OLD_GEORGIAN_LEXICON.length >= 250,
     `მოსალოდნელი იყო 250+ ჩანაწერი, მიღებულია ${OLD_GEORGIAN_LEXICON.length}`,
   );
+});
+
+test("AcadNusx: სრული qaragmebi.pdf გამონათქვამი უნიკოდში და ქართულ თარგმანში გადადის", () => {
+  const decoded = decodeLegacyGeorgian(legacyExcerpt);
+  const translated = translateOldGeorgian(legacyExcerpt).text;
+
+  assert.equal(decoded.convertedFromLegacy, true);
+  assert.ok(decoded.detectedWordCount >= 40);
+  assert.doesNotMatch(decoded.text, /qaragmebis|Zvel|daviTnSi|RmerTo|rameTu|bWeni/u);
+  for (const expected of [
+    "ქარაგმების გახსნა",
+    "ძველ ბეჭდურ დავითნში",
+    "ღმერთო",
+    "უფლისა",
+    "უფალო",
+    "რამეთუ",
+    "არამედ",
+    "ხოლო",
+    "დიდება",
+    "გალობაჲ",
+    "ბჭენი",
+  ]) {
+    assert.ok(decoded.text.includes(expected), `დაკარგული დეკოდირებული ფორმა: ${expected}`);
+  }
+
+  assert.doesNotMatch(translated, /[A-Za-z]/u);
+  for (const expected of [
+    "ქარაგმების გახსნა",
+    "ძველ ბეჭდურ დავითნში",
+    "ღმერთო",
+    "უფლისა",
+    "უფალო",
+    "რადგან",
+    "მაგრამ",
+    "ხოლო",
+    "დიდება",
+    "გალობა",
+    "ბჭენი",
+  ]) {
+    assert.ok(translated.includes(expected), `დაკარგული ნათარგმნი ფორმა: ${expected}`);
+  }
+
+  report.push({
+    title: "AcadNusx სრული რედაქტირებული ფრაგმენტი",
+    input: legacyExcerpt,
+    output: `დეკოდირებული:\n${decoded.text}\n\nნათარგმნი:\n${translated}`,
+  });
+});
+
+test("AcadNusx-ის ავტო დეკოდერი არ ცვლის შერეულ უნიკოდურ ქართულ სტრიქონს", () => {
+  const unicodeFooter =
+    "შედგენისას გამოყენებულია ძველი საღვთისმსახურო ნაბეჭდი წიგნები";
+  const input = `${legacyExcerpt}\n${unicodeFooter}`;
+  const decoded = decodeLegacyGeorgian(input);
+
+  assert.ok(decoded.text.startsWith("ქარაგმების გახსნა"));
+  assert.ok(decoded.text.endsWith(unicodeFooter));
+  assert.ok(decoded.text.includes(unicodeFooter));
+});
+
+test("დადუსტებული legacy სეგმენტში ქართული ქარაგმის ნიშნები ტიტლოში ნორმალიზდება", () => {
+  const input = "Zvel beWdur\nრ& - რამეთუ; ღ$ - ღმერთი";
+  const decoded = decodeLegacyGeorgian(input);
+
+  assert.equal(decoded.text, "ძველ ბეჭდურ\nრ~ - რამეთუ; ღ~ - ღმერთი");
+});
+
+test("AcadNusx auto mode ინარჩუნებს ინგლისურს, URL-ს, ელფოსტასა და ფაილის სახელს", () => {
+  const input = [
+    "qaragmebi.pdf",
+    "https://example.com/qaragmebis/gaxsna",
+    "contact@example.com",
+    "Hello world from Tbilisi",
+  ].join("\n");
+  const decoded = decodeLegacyGeorgian(input);
+
+  assert.deepEqual(decoded, {
+    text: input,
+    convertedFromLegacy: false,
+    detectedWordCount: 0,
+  });
+  for (const mode of ["auto", "on", "off"] as LegacyGeorgianEncodingMode[]) {
+    assert.equal(decodeLegacyGeorgian(input, mode).text, input);
+  }
+});
+
+test("დეკოდირებული ქართული NotoSansGeorgian-ით PDF-ში ბაიტებამდე ინერგება", async () => {
+  const fontBytes = new Uint8Array(
+    await readFile(
+      new URL("../public/fonts/NotoSansGeorgian-Regular.ttf", import.meta.url),
+    ),
+  );
+  const pages = translateDocumentPages([
+    "qaragmebis gaxsna\nR o$~ - RmerTo; u K~isa - uflisa; bWni - bWeni",
+  ]);
+  const bytes = await generateTranslatedPdfBytes(pages, { fontBytes });
+  const parsed = await PDFDocument.load(bytes);
+  const text = (await extractPdfTextPages(bytes)).join("\n");
+
+  assert.equal(new TextDecoder("ascii").decode(bytes.subarray(0, 5)), "%PDF-");
+  assert.ok(
+    parsed.context
+      .enumerateIndirectObjects()
+      .some(([, object]) => object instanceof PDFDict && object.has(PDFName.of("FontFile2"))),
+  );
+  assert.match(text, /ქარაგმების გახსნა/u);
+  assert.match(text, /ღმერთო/u);
+  assert.match(text, /უფლისა/u);
+  assert.match(text, /ბჭენი/u);
+  assert.doesNotMatch(text, /[A-Za-z]{2,}/u);
+
+  report.push({
+    title: "AcadNusx PDF output",
+    input: pages[0].source,
+    output: text,
+  });
 });
 
 test("PDF E2E: extraction → translation → embedded-Georgian output", async () => {

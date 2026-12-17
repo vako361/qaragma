@@ -15,6 +15,7 @@ import {
   type TranslationChange,
   type TranslationPage,
 } from "@/lib/oldGeorgianTranslator";
+import type { LegacyGeorgianEncodingMode } from "@/lib/legacyGeorgianDecoder";
 import { extractPdfTextPages } from "@/lib/pdfTextExtraction";
 import { generateTranslatedPdf } from "@/lib/translatedPdf";
 import styles from "./translator.module.css";
@@ -160,6 +161,8 @@ export function TranslatorStudio() {
     url: string;
   } | null>(null);
   const [annotations, setAnnotations] = useState(false);
+  const [legacyEncodingMode, setLegacyEncodingMode] =
+    useState<LegacyGeorgianEncodingMode>("auto");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -172,8 +175,9 @@ export function TranslatorStudio() {
           : text
             ? text.split(/\f/u)
             : [],
+        { legacyEncoding: legacyEncodingMode },
       ),
-    [inputMode, pdfSources, text],
+    [inputMode, legacyEncodingMode, pdfSources, text],
   );
   const translatedText = useMemo(() => joinTranslatedPages(pages), [pages]);
   const pdfUrl =
@@ -183,6 +187,18 @@ export function TranslatorStudio() {
     [pages],
   );
   const visiblePages = pages.length;
+  const legacyDetection = useMemo(
+    () =>
+      pages.reduce(
+        (summary, page) => {
+          summary.converted ||= page.translated.legacyEncoding.convertedFromLegacy;
+          summary.wordCount += page.translated.legacyEncoding.detectedWordCount;
+          return summary;
+        },
+        { converted: false, wordCount: 0 },
+      ),
+    [pages],
+  );
   const baseDownloadName = fileName
     ? `${fileName.replace(/\.pdf$/iu, "")}-modern-ka.pdf`
     : "karagma-translation.pdf";
@@ -326,6 +342,36 @@ export function TranslatorStudio() {
               <button type="button" role="tab" aria-selected={inputMode === "text"} onClick={() => setInputMode("text")}>ტექსტი</button>
             </div>
           </div>
+
+          <div className={styles.encodingControl}>
+            <span>AcadNusx → უნიკოდი</span>
+            <div role="group" aria-label="AcadNusx კოდირების გადაყვანა">
+              {(
+                [
+                  ["auto", "ავტო"],
+                  ["on", "ჩართ."],
+                  ["off", "გამორთ."],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={legacyEncodingMode === value}
+                  onClick={() => setLegacyEncodingMode(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {legacyDetection.converted && (
+            <div className={styles.legacyBadge} role="status">
+              {legacyEncodingMode === "auto"
+                ? "ამოცნობილია ძველი AcadNusx კოდირება — გადაყვანილია უნიკოდში"
+                : `AcadNusx კოდირება გადაყვანილია უნიკოდში — ${legacyDetection.wordCount} სიტყვა`}
+            </div>
+          )}
 
           {inputMode === "pdf" ? (
             <>

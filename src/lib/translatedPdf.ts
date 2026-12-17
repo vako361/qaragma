@@ -149,7 +149,7 @@ export async function generateTranslatedPdfBytes(
   document.setSubject("ძველი ქართული ტექსტის თანამედროვე ქართული თარგმანი");
   document.setCreator("Karagma Georgian Translator");
 
-  const bodySize = 11.2;
+  const bodySize = 11;
   const lineHeight = 17.5;
   const maxWidth = PAGE_WIDTH - MARGIN * 2;
   const topY = PAGE_HEIGHT - 112;
